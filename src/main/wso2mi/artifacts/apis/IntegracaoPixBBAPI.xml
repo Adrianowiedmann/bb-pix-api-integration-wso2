@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<api context="/meupix" name="IntegracaoPixBBAPI" xmlns="http://ws.apache.org/ns/synapse">
+    
+    <resource methods="POST" uri-template="/gerar-cobranca">
+        <inSequence>
+            <header name="Accept-Encoding" scope="transport" action="remove"/>
+            <property name="messageType" scope="axis2" type="STRING" value="application/json"/>
+            
+            <log level="custom">
+                <property name="STATUS" value="iniciando integracao com Banco do Brasil (POST)"/>
+            </log>
+
+            <property name="PIX_EXPIRACAO" expression="json-eval($.calendario.expiracao)" scope="default" type="INTEGER"/>
+            <property name="PIX_VALOR" expression="json-eval($.valor.original)" scope="default" type="STRING"/>
+            <property name="PIX_CHAVE" expression="json-eval($.chave)" scope="default" type="STRING"/>
+            <property name="PIX_DESCRICAO" expression="json-eval($.solicitacaoPagador)" scope="default" type="STRING"/>
+
+            <sequence key="GetBBTokenSeq"/>
+
+            <property name="ACCESS_TOKEN" expression="json-eval($.access_token)" scope="default" type="STRING"/>
+
+            <sequence key="CreatePixCobSeq"/>
+            <respond/>
+        </inSequence>
+        <outSequence/>
+        <faultSequence>
+            <log level="full">
+                <property name="ERRO" value="Falha na integracao POST com o BB"/>
+            </log>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+    <resource methods="PUT" uri-template="/gerar-cobranca/{txid}">
+        <inSequence>
+            <header name="Accept-Encoding" scope="transport" action="remove"/>
+            <property name="messageType" scope="axis2" type="STRING" value="application/json"/>
+
+            <log level="custom">
+                <property name="STATUS" value="Iniciando integracao com Banco do Brasil (PUT)"/>
+            </log>
+
+            <property name="TXID" expression="$ctx:uri.var.txid"/>
+            <property name="PIX_EXPIRACAO" expression="json-eval($.calendario.expiracao)" scope="default" type="INTEGER"/>
+            <property name="PIX_VALOR" expression="json-eval($.valor.original)" scope="default" type="STRING"/>
+            <property name="PIX_CHAVE" expression="json-eval($.chave)" scope="default" type="STRING"/>
+            <property name="PIX_DESCRICAO" expression="json-eval($.solicitacaoPagador)" scope="default" type="STRING"/>
+
+            <sequence key="GetBBTokenSeq"/>
+            
+            <property name="ACCESS_TOKEN" expression="json-eval($.access_token)" scope="default" type="STRING"/>
+
+            <sequence key="CreatePixCobPutSeq"/>
+            <respond/>
+        </inSequence>
+        <outSequence/>
+        <faultSequence>
+            <log level="full">
+                <property name="ERRO" value="Falha na integracao PUT com o BB"/>
+            </log>
+            <respond/>
+        </faultSequence>
+    </resource>
+
+</api>

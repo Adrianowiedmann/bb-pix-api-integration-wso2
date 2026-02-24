@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sequence name="CreatePixCobPutSeq" trace="disable" xmlns="http://ws.apache.org/ns/synapse">
+
+    <property name="uri.var.appKey" expression="get-property('env', 'BB_APP_KEY')" scope="default" type="STRING"/>
+
+    <payloadFactory media-type="json">
+        <format>
+            {
+              "calendario": {
+                "expiracao": $1
+              },
+              "valor": {
+                "original": "$2"
+              },
+              "chave": "$3",
+              "solicitacaoPagador": "$4"
+            }
+        </format>
+        <args>
+            <arg evaluator="json" expression="$ctx:PIX_EXPIRACAO"/>
+            <arg evaluator="json" expression="$ctx:PIX_VALOR"/>
+            <arg evaluator="json" expression="$ctx:PIX_CHAVE"/>
+            <arg evaluator="json" expression="$ctx:PIX_DESCRICAO"/>
+        </args>
+    </payloadFactory>
+
+    <property name="messageType" scope="axis2" type="STRING" value="application/json"/>
+    <property name="DISABLE_CHUNKING" scope="axis2" type="STRING" value="true"/>
+    
+    <header name="Authorization" scope="transport" expression="fn:concat('Bearer ', $ctx:ACCESS_TOKEN)"/>
+
+    <call>
+        <endpoint>
+            <http method="put" uri-template="https://api-pix.hm.bb.com.br/pix/v2/cob/{uri.var.txid}?gw-dev-app-key={uri.var.appKey}">
+                <suspendOnFailure>
+                    <initialDuration>-1</initialDuration>
+                </suspendOnFailure>
+            </http>
+        </endpoint>
+    </call>
+
+    <log level="full" category="INFO">
+        <property name="BB_PIX_PUT_STATUS" value="Retorno da atualizacao da cobranca Pix (PUT) BB"/>
+    </log>
+
+</sequence>

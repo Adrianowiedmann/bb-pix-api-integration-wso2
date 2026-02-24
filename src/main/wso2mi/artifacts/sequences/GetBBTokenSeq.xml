@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sequence name="GetBBTokenSeq" trace="disable" xmlns="http://ws.apache.org/ns/synapse">
+    
+    <payloadFactory media-type="xml">
+        <format>
+            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+                <soapenv:Body>
+                    <root xmlns="">
+                        <grant_type>client_credentials</grant_type>
+                        <scope>cob.write cob.read pix.write pix.read</scope>
+                    </root>
+                </soapenv:Body>
+            </soapenv:Envelope>
+        </format>
+        <args/>
+    </payloadFactory>
+
+    <property name="messageType" scope="axis2" type="STRING" value="application/x-www-form-urlencoded"/>
+    <property name="DISABLE_CHUNKING" scope="axis2" type="STRING" value="true"/>
+
+    <header name="Authorization" scope="transport" expression="fn:concat('Basic ', get-property('env', 'BB_BASIC_TOKEN'))"/>
+
+    <call>
+        <endpoint>
+            <http method="post" uri-template="https://oauth.hm.bb.com.br/oauth/token">
+                <suspendOnFailure>
+                    <initialDuration>-1</initialDuration>
+                </suspendOnFailure>
+            </http>
+        </endpoint>
+    </call>
+
+</sequence>
